@@ -31,9 +31,9 @@ The hosted server lists 47 tools: 37 read and ten write.
 | `completeMediaAsset` | Write | `content:write` | Yes | Checks the uploaded file and makes the asset `ready`. |
 | `listRequests` | Read | `approvals:read` | Yes | Lists approval requests, pending and decided; no tool approves or denies one. |
 | `getRequest` | Read | `approvals:read` | Yes | Reads one approval request and, once decided, who decided it, when and why. |
-| `listSchedules` | Read | `schedule:read` | No | Lists schedules: actions a Blowhorn desktop app of the organization runs when they are due. |
+| `listSchedules` | Read | `schedule:read` | No | Lists schedules: work Blowhorn runs for the organization when it is due. |
 | `getScheduleById` | Read | `schedule:read` | No | Reads one schedule, with the outcome of its last run. |
-| `createSchedule` | Write | `schedule:write` | No | Creates a one-time or recurring schedule, or a dry run, that a Blowhorn desktop app of the organization runs when due. |
+| `createSchedule` | Write | `schedule:write` | No | Creates a one-time or recurring schedule, or a dry run, that Blowhorn runs for the organization when due. |
 | `updateSchedule` | Sensitive write | `schedule:write` | No | Changes, pauses, cancels or re-runs a schedule; needs `expectedUpdatedAt`. |
 | `getOrgSchedulePause` | Read | `schedule:read` | No | Shows whether all of the organization's scheduled work is paused, and why. |
 | `getOrgScheduleStop` | Read | `schedule:read` | No | Shows whether all of the organization's scheduled work is stopped, and why. |
@@ -58,8 +58,8 @@ The hosted server lists 47 tools: 37 read and ten write.
 | `getProfilesOfWorkspace` | Read | `profiles:read` | No | Lists the publishing profiles assigned to one workspace. |
 | `getConnections` | Read | `connections:read` | No | Lists connected profiles: `connections`, `totalCount` and `statusSummary`. |
 | `getDesktopConnectionsOfOrganization` | Read | `connections:read` | No | Lists the computers that run the organization's Blowhorn desktop app, and whether each is online. |
-| `getPlatformSessions` | Read | `connections:read` | No | Shows where each social account is signed in. |
-| `getChromeProfileMappings` | Read | `connections:read` | No | Shows which Chrome profiles each computer uses for each app profile. |
+| `getPlatformSessions` | Read | `connections:read` | No | Shows the connection status of each linked social account. |
+| `getChromeProfileMappings` | Read | `connections:read` | No | Shows which local profile each computer uses for each publishing profile. |
 | `getUser` | Read | `account:read` | No | Reads the signed-in person and the organizations and roles they have. |
 | `getOrgs` | Read | `account:read` | No | Lists the organizations the caller belongs to; pass one `id` as `organizationId`. |
 | `getFeaturesByOrganization` | Read | `account:read` | No | Lists the features the organization's plan includes. |
@@ -104,9 +104,8 @@ say so, and never call a tool the list does not show.
   item `subjectId` names. Its `status` is `pending`, `approved`, `denied` or
   `superseded` (closed by a content edit or a delete before a decision). Only a person decides.
 - **Schedule.** One action (`post`, `comment`, `follow`, `analytics`,
-  `report` and more) that a signed-in Blowhorn desktop app of the
-  organization runs when it is due: once (`runAt`) or on a `recurrence`, for
-  real or as a `dryRun` rehearsal. A `post` schedule posts every ready,
+  `report` and more) that Blowhorn runs for the organization when it is due:
+  once (`runAt`) or on a `recurrence`, for real or as a `dryRun` rehearsal. A `post` schedule posts every ready,
   unheld, due item of its profile and platform. `getScheduleById` shows the
   last outcome. The organization pause and stop (`getOrgSchedulePause`,
   `getOrgScheduleStop`) hold every schedule at once.
@@ -126,8 +125,9 @@ say so, and never call a tool the list does not show.
 - **Connection and desktop app.** Connections are the platform accounts and
   services the organization linked (`getConnections`).
   `getDesktopConnectionsOfOrganization` lists the computers running the
-  Blowhorn desktop app and whether each is online; nothing scheduled runs
-  without one. `getPlatformSessions` shows where each account is signed in.
+  Blowhorn desktop app and whether each is online; scheduled work needs one of
+  those computers online. `getPlatformSessions` shows each linked account's connection
+  status.
 
 When the client offers MCP resources and prompts, `cloud://account/context`
 gives who the person is, their organizations, the plan's features and the
@@ -157,7 +157,8 @@ the first workflow below and `weekly-results` the results one.
 
 **Schedule work.**
 
-1. Check a desktop app is online (`getDesktopConnectionsOfOrganization`)
+1. Check at least one of the organization's computers running Blowhorn is
+   online (`getDesktopConnectionsOfOrganization`)
    and that the organization is not paused or stopped.
 2. Propose the schedule (action, profile, platform, time or recurrence) and
    get the person's yes. Offer a `dryRun` first for anything new.
@@ -209,9 +210,13 @@ it.
    that exact action.
 4. **What an AI app can never do.** No tool approves or denies a request or
    lifts a hold: that is a person's decision in the app, so an AI app can
-   never approve its own work. No tool returns a password, token, cookie or
-   other secret, and none publishes immediately. Never ask for a password or
-   a token: sign-in happens in the client's OAuth flow. If a profile needs to
+   never approve its own work. No tool returns a password, token or other
+   secret, and none publishes immediately. Every Blowhorn tool call goes
+   to the hosted MCP API at https://mcp.blowhorn.ai, for drafting, queuing,
+   scheduling, approvals, analytics, connection and profile status, and
+   starting a media upload. The bytes of an image or video go only to the
+   one-file upload URL that `createMediaAsset` returns. Never ask for a
+   password or a token: sign-in happens in the client's OAuth flow. If a profile needs to
    sign in again, say so and leave it to the person. When the plan has
    publish approval, an AI app also cannot create or re-arm a live
    engagement schedule (`follow`, `invite`, `connect`, `accept`, a `comment`

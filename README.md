@@ -317,9 +317,9 @@ and who can change the plan. No tool approves, denies or publishes.
 | `completeMediaAsset` | Write | `content:write` | Yes | Checks the uploaded file and makes the asset `ready`. |
 | `listRequests` | Read | `approvals:read` | Yes | Lists approval requests, pending and decided; no tool approves or denies one. |
 | `getRequest` | Read | `approvals:read` | Yes | Reads one approval request and, once decided, who decided it, when and why. |
-| `listSchedules` | Read | `schedule:read` | No | Lists schedules: actions a Blowhorn desktop app of the organization runs when they are due. |
+| `listSchedules` | Read | `schedule:read` | No | Lists schedules: work Blowhorn runs for the organization when it is due. |
 | `getScheduleById` | Read | `schedule:read` | No | Reads one schedule, with the outcome of its last run. |
-| `createSchedule` | Write | `schedule:write` | No | Creates a one-time or recurring schedule, or a dry run, that a Blowhorn desktop app of the organization runs when due. |
+| `createSchedule` | Write | `schedule:write` | No | Creates a one-time or recurring schedule, or a dry run, that Blowhorn runs for the organization when due. |
 | `updateSchedule` | Sensitive write | `schedule:write` | No | Changes, pauses, cancels or re-runs a schedule; needs `expectedUpdatedAt`. |
 | `getOrgSchedulePause` | Read | `schedule:read` | No | Shows whether all of the organization's scheduled work is paused, and why. |
 | `getOrgScheduleStop` | Read | `schedule:read` | No | Shows whether all of the organization's scheduled work is stopped, and why. |
@@ -344,8 +344,8 @@ and who can change the plan. No tool approves, denies or publishes.
 | `getProfilesOfWorkspace` | Read | `profiles:read` | No | Lists the publishing profiles assigned to one workspace. |
 | `getConnections` | Read | `connections:read` | No | Lists connected profiles: `connections`, `totalCount` and `statusSummary`. |
 | `getDesktopConnectionsOfOrganization` | Read | `connections:read` | No | Lists the computers that run the organization's Blowhorn desktop app, and whether each is online. |
-| `getPlatformSessions` | Read | `connections:read` | No | Shows where each social account is signed in. |
-| `getChromeProfileMappings` | Read | `connections:read` | No | Shows which Chrome profiles each computer uses for each app profile. |
+| `getPlatformSessions` | Read | `connections:read` | No | Shows the connection status of each linked social account. |
+| `getChromeProfileMappings` | Read | `connections:read` | No | Shows which local profile each computer uses for each publishing profile. |
 | `getUser` | Read | `account:read` | No | Reads the signed-in person and the organizations and roles they have. |
 | `getOrgs` | Read | `account:read` | No | Lists the organizations the caller belongs to; pass one `id` as `organizationId`. |
 | `getFeaturesByOrganization` | Read | `account:read` | No | Lists the features the organization's plan includes. |
